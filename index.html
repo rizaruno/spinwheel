@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spinning Wheel</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      padding: 20px;
+      display: flex;
+      gap: 30px;
+      align-items: flex-start;
+    }
+
+    .wheel-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .title {
+      font-size: 32px;
+      font-weight: bold;
+      color: white;
+      text-align: center;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      margin: 0;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 400px;
+      height: 400px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    #wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+
+    .pointer {
+      position: absolute;
+      top: 50%;
+      right: -15px;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 20px solid transparent;
+      border-bottom: 20px solid transparent;
+      border-right: 40px solid #ff4757;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+      z-index: 10;
+    }
+
+    .center-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .spin-button {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+      transition: all 0.3s ease;
+    }
+
+    .spin-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255,107,107,0.5);
+    }
+
+    .spin-button:active {
+      transform: translateY(0);
+    }
+
+    .spin-button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .manage-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+      transition: all 0.3s ease;
+    }
+
+    .manage-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102,126,234,0.5);
+    }
+
+    .manage-button:active {
+      transform: translateY(0);
+    }
+
+    .entries-section {
+      flex: 0 0 300px;
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      max-height: 600px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .entries-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .entries-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin: 0;
+    }
+
+    .add-entry {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .add-entry input {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .add-entry input:focus {
+      border-color: #667eea;
+    }
+
+    .add-button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .add-button:hover {
+      background: #5568d3;
+    }
+
+    .entries-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      transition: background 0.3s;
+    }
+
+    .entry-item:hover {
+      background: #e9ecef;
+    }
+
+    .entry-text {
+      flex: 1;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .delete-button {
+      background: #ff4757;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.3s;
+    }
+
+    .delete-button:hover {
+      background: #ee5a6f;
+    }
+
+    .winner-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .winner-overlay.show {
+      display: flex;
+    }
+
+    .winner-card {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      animation: popIn 0.5s ease;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: #ff6b6b;
+      animation: confetti-fall 3s linear forwards;
+      z-index: 1001;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .winner-emoji {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+
+    .winner-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #667eea;
+      margin: 0 0 15px 0;
+    }
+
+    .winner-name {
+      font-size: 36px;
+      font-weight: bold;
+      color: #333;
+      margin: 0 0 30px 0;
+    }
+
+    .close-button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .close-button:hover {
+      background: #5568d3;
+    }
+
+    .manage-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .manage-overlay.show {
+      display: flex;
+    }
+
+    .manage-modal {
+      background: white;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 80%;
+      overflow-y: auto;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      animation: popIn 0.5s ease;
+    }
+
+    .manage-header {
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid #e0e0e0;
+      position: relative;
+    }
+
+    .manage-tabs {
+      display: flex;
+      flex: 1;
+    }
+
+    .modal-close-x {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #666;
+      cursor: pointer;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .modal-close-x:hover {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 15px 20px;
+      background: none;
+      border: none;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #666;
+      transition: all 0.3s ease;
+    }
+
+    .tab-button.active {
+      color: #667eea;
+      border-bottom: 3px solid #667eea;
+    }
+
+    .tab-button:hover {
+      background: #f8f9fa;
+    }
+
+    .tab-content {
+      padding: 25px;
+    }
+
+    .tab-content.hidden {
+      display: none;
+    }
+
+    .tab-content h3 {
+      margin: 0 0 20px 0;
+      color: #333;
+      font-size: 24px;
+    }
+
+    .tab-content h4 {
+      margin: 20px 0 10px 0;
+      color: #333;
+      font-size: 18px;
+    }
+
+    .bulk-input-section {
+      margin-bottom: 30px;
+    }
+
+    .bulk-input-section label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    #bulkInput {
+      width: 100%;
+      height: 120px;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    #bulkInput:focus {
+      border-color: #667eea;
+    }
+
+    .bulk-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .action-button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .action-button:hover {
+      background: #5568d3;
+    }
+
+    .action-button.secondary {
+      background: #6c757d;
+    }
+
+    .action-button.secondary:hover {
+      background: #5a6268;
+    }
+
+    .action-button.danger {
+      background: #dc3545;
+    }
+
+    .action-button.danger:hover {
+      background: #c82333;
+    }
+
+    .participants-list {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .participant-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .participant-item:last-child {
+      border-bottom: none;
+    }
+
+    .participant-name {
+      color: #333;
+      font-size: 14px;
+    }
+
+    .remove-participant {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.3s;
+    }
+
+    .remove-participant:hover {
+      background: #c82333;
+    }
+
+    .theme-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .color-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+
+    .color-group label {
+      font-weight: bold;
+      color: #333;
+      flex: 1;
+    }
+
+    .color-group input[type="color"] {
+      width: 60px;
+      height: 40px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .close-manage-button {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 0 0 20px 20px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      width: 100%;
+      transition: background 0.3s;
+    }
+
+    .close-manage-button:hover {
+      background: #5a6268;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .wheel-container {
+        width: 300px;
+        height: 300px;
+      }
+
+      .entries-section {
+        flex: 1;
+        width: 100%;
+        max-width: 400px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="wheel-section">
+    <h1 class="title" id="wheelTitle">Spinning Wheel</h1>
+    <div class="wheel-container">
+     <div class="pointer"></div>
+     <div class="wheel-wrapper">
+      <canvas id="wheel" width="400" height="400"></canvas>
+      <div class="center-circle">
+       SPIN
+      </div>
+     </div>
+    </div><button class="spin-button" id="spinButton">PUTAR RODA</button>
+   </div>
+   <div class="entries-section">
+    <div class="entries-header">
+     <h2 class="entries-title">Daftar Peserta</h2><button class="manage-button" id="manageButton">KELOLA</button>
+    </div>
+    <div class="add-entry"><input type="text" id="entryInput" placeholder="Masukkan nama peserta..."> <button class="add-button" id="addButton">Tambah</button>
+    </div>
+    <div class="entries-list" id="entriesList"></div>
+   </div>
+  </div>
+  <div class="winner-overlay" id="winnerOverlay">
+   <div class="winner-card">
+    <div class="winner-emoji">
+     🎉
+    </div>
+    <h2 class="winner-title" id="winnerMessage">Selamat!</h2>
+    <div class="winner-name" id="winnerName"></div><button class="close-button" id="closeButton">Tutup</button>
+   </div>
+  </div>
+  <div class="manage-overlay" id="manageOverlay">
+   <div class="manage-modal">
+    <div class="manage-header">
+     <div class="manage-tabs"><button class="tab-button active" id="participantsTab">Peserta</button> <button class="tab-button" id="themeTab">Tema</button>
+     </div><button class="modal-close-x" id="modalCloseX">×</button>
+    </div>
+    <div class="tab-content" id="participantsContent">
+     <h3>Kelola Peserta</h3>
+     <div class="bulk-input-section"><label for="bulkInput">Masukkan nama peserta (satu per baris):</label> <textarea id="bulkInput" placeholder="Peserta 1
+Peserta 2
+Peserta 3
+..."></textarea>
+      <div class="bulk-buttons"><button class="action-button" id="addBulkButton">Tambah Semua</button> <button class="action-button secondary" id="replaceBulkButton">Ganti Semua</button>
+      </div>
+     </div>
+     <div class="current-participants">
+      <h4>Peserta Saat Ini:</h4>
+      <div class="participants-list" id="participantsList"></div><button class="action-button danger" id="clearAllButton">Hapus Semua</button>
+     </div>
+    </div>
+    <div class="tab-content hidden" id="themeContent">
+     <h3>Tema Warna</h3>
+     <div class="theme-section">
+      <div class="color-group"><label for="bgColorPicker">Warna Latar Belakang:</label> <input type="color" id="bgColorPicker" value="#667eea">
+      </div>
+      <div class="color-group"><label for="surfaceColorPicker">Warna Panel:</label> <input type="color" id="surfaceColorPicker" value="#ffffff">
+      </div>
+      <div class="color-group"><label for="textColorPicker">Warna Teks:</label> <input type="color" id="textColorPicker" value="#333333">
+      </div>
+      <div class="color-group"><label for="primaryColorPicker">Warna Tombol Utama:</label> <input type="color" id="primaryColorPicker" value="#ff6b6b">
+      </div>
+      <div class="color-group"><label for="secondaryColorPicker">Warna Tombol Sekunder:</label> <input type="color" id="secondaryColorPicker" value="#667eea">
+      </div><button class="action-button" id="resetThemeButton">Reset ke Default</button>
+     </div>
+    </div><button class="close-manage-button" id="closeManageButton">Tutup</button>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      wheel_title: "Spinning Wheel",
+      winner_message: "Selamat!",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      primary_action_color: "#ff6b6b",
+      secondary_action_color: "#667eea",
+      font_family: "Segoe UI",
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let entries = ["Peserta 1", "Peserta 2", "Peserta 3", "Peserta 4", "Peserta 5", "Peserta 6"];
+    let isSpinning = false;
+    let currentRotation = 0;
+
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const spinButton = document.getElementById('spinButton');
+    const entryInput = document.getElementById('entryInput');
+    const addButton = document.getElementById('addButton');
+    const entriesList = document.getElementById('entriesList');
+    const winnerOverlay = document.getElementById('winnerOverlay');
+    const closeButton = document.getElementById('closeButton');
+    const manageButton = document.getElementById('manageButton');
+    const manageOverlay = document.getElementById('manageOverlay');
+    const closeManageButton = document.getElementById('closeManageButton');
+    const participantsTab = document.getElementById('participantsTab');
+    const themeTab = document.getElementById('themeTab');
+    const participantsContent = document.getElementById('participantsContent');
+    const themeContent = document.getElementById('themeContent');
+    const bulkInput = document.getElementById('bulkInput');
+    const addBulkButton = document.getElementById('addBulkButton');
+    const replaceBulkButton = document.getElementById('replaceBulkButton');
+    const clearAllButton = document.getElementById('clearAllButton');
+    const participantsList = document.getElementById('participantsList');
+    const modalCloseX = document.getElementById('modalCloseX');
+
+    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B739', '#52B788'];
+
+    function drawWheel() {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = canvas.width / 2;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (entries.length === 0) {
+        ctx.fillStyle = '#e0e0e0';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+        ctx.fill();
+        return;
+      }
+
+      const anglePerEntry = (2 * Math.PI) / entries.length;
+
+      entries.forEach((entry, index) => {
+        const startAngle = index * anglePerEntry;
+        const endAngle = startAngle + anglePerEntry;
+
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(startAngle + anglePerEntry / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'white';
+        ctx.font = `bold ${Math.max(14, config.font_size * 0.875)}px ${config.font_family}, sans-serif`;
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 3;
+        ctx.fillText(entry, radius - 20, 5);
+        ctx.restore();
+      });
+    }
+
+    function renderEntries() {
+      entriesList.innerHTML = '';
+      entries.forEach((entry, index) => {
+        const entryItem = document.createElement('div');
+        entryItem.className = 'entry-item';
+
+        const entryText = document.createElement('span');
+        entryText.className = 'entry-text';
+        entryText.textContent = entry;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-button';
+        deleteBtn.textContent = 'Hapus';
+        deleteBtn.onclick = () => deleteEntry(index);
+
+        entryItem.appendChild(entryText);
+        entryItem.appendChild(deleteBtn);
+        entriesList.appendChild(entryItem);
+      });
+    }
+
+    function addEntry() {
+      const value = entryInput.value.trim();
+      if (value) {
+        entries.push(value);
+        entryInput.value = '';
+        drawWheel();
+        renderEntries();
+      }
+    }
+
+    function deleteEntry(index) {
+      entries.splice(index, 1);
+      drawWheel();
+      renderEntries();
+    }
+
+    function updateParticipantsList() {
+      participantsList.innerHTML = '';
+      if (entries.length === 0) {
+        participantsList.innerHTML = '<p style="color: #666; text-align: center; margin: 20px 0;">Belum ada peserta</p>';
+        return;
+      }
+      
+      entries.forEach((entry, index) => {
+        const participantItem = document.createElement('div');
+        participantItem.className = 'participant-item';
+
+        const participantName = document.createElement('span');
+        participantName.className = 'participant-name';
+        participantName.textContent = entry;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'remove-participant';
+        removeBtn.textContent = 'Hapus';
+        removeBtn.onclick = () => {
+          entries.splice(index, 1);
+          drawWheel();
+          renderEntries();
+          updateParticipantsList();
+        };
+
+        participantItem.appendChild(participantName);
+        participantItem.appendChild(removeBtn);
+        participantsList.appendChild(participantItem);
+      });
+    }
+
+    function spinWheel() {
+      if (isSpinning || entries.length === 0) return;
+
+      isSpinning = true;
+      spinButton.disabled = true;
+
+      const spins = 5 + Math.random() * 5;
+      const extraDegrees = Math.random() * 360;
+      const totalRotation = spins * 360 + extraDegrees;
+
+      currentRotation += totalRotation;
+      canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(() => {
+        // Hitung rotasi yang sudah dinormalisasi
+        const normalizedRotation = currentRotation % 360;
+        const anglePerEntry = 360 / entries.length;
+        
+        // Karena panah di kanan (0 derajat), kita perlu menghitung dari posisi 0
+        // Rotasi berlawanan arah jarum jam, jadi kita perlu membalik perhitungan
+        const pointerAngle = (360 - normalizedRotation) % 360;
+        const winningIndex = Math.floor(pointerAngle / anglePerEntry) % entries.length;
+        const winner = entries[winningIndex];
+
+        document.getElementById('winnerName').textContent = winner;
+        winnerOverlay.classList.add('show');
+        createConfetti();
+
+        isSpinning = false;
+        spinButton.disabled = false;
+      }, 4000);
+    }
+
+    addButton.addEventListener('click', addEntry);
+    entryInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addEntry();
+    });
+    spinButton.addEventListener('click', spinWheel);
+    closeButton.addEventListener('click', () => {
+      winnerOverlay.classList.remove('show');
+    });
+
+    manageButton.addEventListener('click', () => {
+      updateParticipantsList();
+      updateColorPickers();
+      manageOverlay.classList.add('show');
+    });
+
+    closeManageButton.addEventListener('click', () => {
+      manageOverlay.classList.remove('show');
+    });
+
+    modalCloseX.addEventListener('click', () => {
+      manageOverlay.classList.remove('show');
+    });
+
+    function createConfetti() {
+      const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#ffa07a', '#98d8c8', '#f7dc6f', '#bb8fce', '#85c1e2'];
+      
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.animationDelay = Math.random() * 2 + 's';
+          confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+          document.body.appendChild(confetti);
+          
+          setTimeout(() => {
+            confetti.remove();
+          }, 4000);
+        }, i * 50);
+      }
+    }
+
+    participantsTab.addEventListener('click', () => {
+      participantsTab.classList.add('active');
+      themeTab.classList.remove('active');
+      participantsContent.classList.remove('hidden');
+      themeContent.classList.add('hidden');
+    });
+
+    themeTab.addEventListener('click', () => {
+      themeTab.classList.add('active');
+      participantsTab.classList.remove('active');
+      themeContent.classList.remove('hidden');
+      participantsContent.classList.add('hidden');
+    });
+
+    addBulkButton.addEventListener('click', () => {
+      const names = bulkInput.value.split('\n').filter(name => name.trim());
+      names.forEach(name => {
+        if (name.trim()) {
+          entries.push(name.trim());
+        }
+      });
+      bulkInput.value = '';
+      drawWheel();
+      renderEntries();
+      updateParticipantsList();
+    });
+
+    replaceBulkButton.addEventListener('click', () => {
+      const names = bulkInput.value.split('\n').filter(name => name.trim());
+      entries = names.map(name => name.trim());
+      bulkInput.value = '';
+      drawWheel();
+      renderEntries();
+      updateParticipantsList();
+    });
+
+    clearAllButton.addEventListener('click', () => {
+      entries = [];
+      drawWheel();
+      renderEntries();
+      updateParticipantsList();
+    });
+
+    function updateColorPickers() {
+      document.getElementById('bgColorPicker').value = config.background_color || defaultConfig.background_color;
+      document.getElementById('surfaceColorPicker').value = config.surface_color || defaultConfig.surface_color;
+      document.getElementById('textColorPicker').value = config.text_color || defaultConfig.text_color;
+      document.getElementById('primaryColorPicker').value = config.primary_action_color || defaultConfig.primary_action_color;
+      document.getElementById('secondaryColorPicker').value = config.secondary_action_color || defaultConfig.secondary_action_color;
+    }
+
+    document.getElementById('bgColorPicker').addEventListener('change', (e) => {
+      if (window.elementSdk) {
+        window.elementSdk.setConfig({ background_color: e.target.value });
+      }
+    });
+
+    document.getElementById('surfaceColorPicker').addEventListener('change', (e) => {
+      if (window.elementSdk) {
+        window.elementSdk.setConfig({ surface_color: e.target.value });
+      }
+    });
+
+    document.getElementById('textColorPicker').addEventListener('change', (e) => {
+      if (window.elementSdk) {
+        window.elementSdk.setConfig({ text_color: e.target.value });
+      }
+    });
+
+    document.getElementById('primaryColorPicker').addEventListener('change', (e) => {
+      if (window.elementSdk) {
+        window.elementSdk.setConfig({ primary_action_color: e.target.value });
+      }
+    });
+
+    document.getElementById('secondaryColorPicker').addEventListener('change', (e) => {
+      if (window.elementSdk) {
+        window.elementSdk.setConfig({ secondary_action_color: e.target.value });
+      }
+    });
+
+    document.getElementById('resetThemeButton').addEventListener('click', () => {
+      if (window.elementSdk) {
+        window.elementSdk.setConfig({
+          background_color: defaultConfig.background_color,
+          surface_color: defaultConfig.surface_color,
+          text_color: defaultConfig.text_color,
+          primary_action_color: defaultConfig.primary_action_color,
+          secondary_action_color: defaultConfig.secondary_action_color
+        });
+        updateColorPickers();
+      }
+    });
+
+    async function onConfigChange(newConfig) {
+      const customFont = newConfig.font_family || defaultConfig.font_family;
+      const baseFontStack = 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif';
+      const baseSize = newConfig.font_size || defaultConfig.font_size;
+
+      document.body.style.background = `linear-gradient(135deg, ${newConfig.background_color || defaultConfig.background_color} 0%, #764ba2 100%)`;
+
+      document.getElementById('wheelTitle').textContent = newConfig.wheel_title || defaultConfig.wheel_title;
+      document.getElementById('wheelTitle').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.getElementById('wheelTitle').style.fontSize = `${baseSize * 2}px`;
+
+      document.getElementById('winnerMessage').textContent = newConfig.winner_message || defaultConfig.winner_message;
+      document.getElementById('winnerMessage').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.getElementById('winnerMessage').style.fontSize = `${baseSize * 1.75}px`;
+
+      document.querySelector('.entries-title').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.querySelector('.entries-title').style.fontSize = `${baseSize * 1.5}px`;
+
+      spinButton.style.background = `linear-gradient(135deg, ${newConfig.primary_action_color || defaultConfig.primary_action_color} 0%, #ee5a6f 100%)`;
+      spinButton.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      spinButton.style.fontSize = `${baseSize * 1.25}px`;
+
+      document.querySelector('.add-button').style.background = newConfig.secondary_action_color || defaultConfig.secondary_action_color;
+      document.querySelector('.close-button').style.background = newConfig.secondary_action_color || defaultConfig.secondary_action_color;
+
+      document.querySelectorAll('.entry-text').forEach(el => {
+        el.style.fontFamily = `${customFont}, ${baseFontStack}`;
+        el.style.fontSize = `${baseSize * 0.875}px`;
+      });
+
+      drawWheel();
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...config, ...newConfig };
+          await onConfigChange(config);
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (value) => {
+                cfg.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => cfg.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                cfg.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (value) => {
+                cfg.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                cfg.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                cfg.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => cfg.font_family || defaultConfig.font_family,
+            set: (value) => {
+              cfg.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => cfg.font_size || defaultConfig.font_size,
+            set: (value) => {
+              cfg.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ["wheel_title", cfg.wheel_title || defaultConfig.wheel_title],
+          ["winner_message", cfg.winner_message || defaultConfig.winner_message]
+        ])
+      });
+    }
+
+    drawWheel();
+    renderEntries();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a18a16d297f7e6',t:'MTc2MjQwMDExMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
