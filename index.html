@@ -326,11 +326,17 @@
       margin: 0 0 30px 0;
     }
 
+    .winner-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
     .close-button {
       background: #667eea;
       color: white;
       border: none;
-      padding: 12px 30px;
+      padding: 12px 25px;
       border-radius: 10px;
       cursor: pointer;
       font-size: 16px;
@@ -340,6 +346,22 @@
 
     .close-button:hover {
       background: #5568d3;
+    }
+
+    .close-delete-button {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .close-delete-button:hover {
+      background: #c82333;
     }
 
     .manage-overlay {
@@ -650,7 +672,9 @@
      🎉
     </div>
     <h2 class="winner-title" id="winnerMessage">Selamat!</h2>
-    <div class="winner-name" id="winnerName"></div><button class="close-button" id="closeButton">Tutup</button>
+    <div class="winner-name" id="winnerName"></div>
+    <div class="winner-buttons"><button class="close-button" id="closeButton">Tutup</button> <button class="close-delete-button" id="closeDeleteButton">Tutup &amp; Hapus</button>
+    </div>
    </div>
   </div>
   <div class="manage-overlay" id="manageOverlay">
@@ -707,6 +731,7 @@ Peserta 3
     let entries = ["Peserta 1", "Peserta 2", "Peserta 3", "Peserta 4", "Peserta 5", "Peserta 6"];
     let isSpinning = false;
     let currentRotation = 0;
+    let currentWinner = null;
 
     const canvas = document.getElementById('wheel');
     const ctx = canvas.getContext('2d');
@@ -716,6 +741,7 @@ Peserta 3
     const entriesList = document.getElementById('entriesList');
     const winnerOverlay = document.getElementById('winnerOverlay');
     const closeButton = document.getElementById('closeButton');
+    const closeDeleteButton = document.getElementById('closeDeleteButton');
     const manageButton = document.getElementById('manageButton');
     const manageOverlay = document.getElementById('manageOverlay');
     const closeManageButton = document.getElementById('closeManageButton');
@@ -869,6 +895,7 @@ Peserta 3
         const winningIndex = Math.floor(pointerAngle / anglePerEntry) % entries.length;
         const winner = entries[winningIndex];
 
+        currentWinner = winner;
         document.getElementById('winnerName').textContent = winner;
         winnerOverlay.classList.add('show');
         createConfetti();
@@ -883,8 +910,24 @@ Peserta 3
       if (e.key === 'Enter') addEntry();
     });
     spinButton.addEventListener('click', spinWheel);
+    
     closeButton.addEventListener('click', () => {
       winnerOverlay.classList.remove('show');
+      currentWinner = null;
+    });
+
+    closeDeleteButton.addEventListener('click', () => {
+      if (currentWinner) {
+        const winnerIndex = entries.indexOf(currentWinner);
+        if (winnerIndex !== -1) {
+          entries.splice(winnerIndex, 1);
+          drawWheel();
+          renderEntries();
+          updateParticipantsList();
+        }
+      }
+      winnerOverlay.classList.remove('show');
+      currentWinner = null;
     });
 
     manageButton.addEventListener('click', () => {
@@ -1119,5 +1162,5 @@ Peserta 3
     drawWheel();
     renderEntries();
   </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a18a16d297f7e6',t:'MTc2MjQwMDExMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a592039096978e',t:'MTc2MjQ0MjM3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
